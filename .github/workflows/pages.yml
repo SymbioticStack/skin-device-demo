@@ -2,34 +2,45 @@ name: Publish SKIN DEVICE demo
 on:
   push:
     branches: [main]
-    paths: [site-v25.zip]
+    paths:
+      - site-v25.zip
+      - .github/workflows/pages.yml
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
   group: skin-device-pages
   cancel-in-progress: false
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Extract static demo
+      - name: Extract and validate static demo
         run: |
           unzip -tq site-v25.zip
           unzip -q site-v25.zip -d dist
           test -s dist/index.html
           test -s dist/api/content.json
           grep -q '25-f5ad998' dist/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - name: Upload Pages bundle
+        uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages
           path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
