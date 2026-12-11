@@ -5,6 +5,8 @@ on:
     paths:
       - site-v25.zip
       - .github/workflows/pages.yml
+      - review/hero-clean.mjs
+      - review/showcase-zoom.mjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +29,10 @@ jobs:
           test -s dist/index.html
           test -s dist/api/content.json
           grep -q '25-f5ad998' dist/index.html
+          node review/hero-clean.mjs dist
+          node review/showcase-zoom.mjs dist
+          node --check dist/motion/controller.mjs
+          node --check dist/motion/template.mjs
       - name: Upload Pages bundle
         uses: actions/upload-pages-artifact@v3
         with:
